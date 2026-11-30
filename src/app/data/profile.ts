@@ -553,6 +553,153 @@ export const services: Service[] = [
  */
 export const projects: Project[] = [
   {
+    slug: 'catalogo-gelados',
+    name: 'Dulka Chup-Chup · Catálogo & Estoque em Tempo Real',
+    tagline:
+      'PWA com catálogo ao vivo via Supabase Realtime, balcão acessível e checkout via WhatsApp',
+    description:
+      'Aplicação web progressiva (PWA) construída para um negócio real de bairro (Dulka Chup-Chup), unindo catálogo público em tempo real via WebSockets (Supabase Realtime) com área administrativa do balcão pensada para uso diário por idosos no celular. Traz botões táteis largos (>= 56px), desfazer em 1 toque, compressão de fotos client-side para o Supabase Storage, gerador de arte PNG (1080×1920) via Canvas para Status, QR Code imprimível e dashboard mensal de vendas.',
+    image: '/images/catalogo-gelados.png',
+    tech: [
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+      'TanStack Query',
+      'Zustand',
+      'Supabase',
+      'Vitest',
+      'PWA',
+    ],
+    repo: 'https://github.com/eleazar-nascimento/catalogo-gelados',
+    demo: 'https://catalogo-gelados.vercel.app',
+    featured: true,
+    year: '2026',
+    caseStudy: {
+      eyebrow: 'ESTUDO DE CASO · PWA & TEMPO REAL',
+      title: 'Dulka Chup-Chup · Catálogo Digital & Balcão em Tempo Real',
+      subtitle:
+        'Clean Architecture, Supabase Realtime + Auth/RLS, debounce atômico de estoque e UX acessível para celular',
+      intro:
+        'Aplicação web progressiva (PWA) desenvolvida com React 19, TypeScript, Vite 8, Tailwind CSS v4, TanStack React Query, Zustand e Supabase (PostgreSQL, Realtime, Auth, Storage e RLS) para um negócio real de bairro. O projeto resolve duas pontas da operação: permite que clientes consultem o estoque do freezer ao vivo e montem pedidos prontos para o WhatsApp (/), enquanto a vendedora controla baixas, reposições, vendas do mês e divulgação em 1 toque no celular (/balcao).',
+      facts: [
+        {
+          label: 'Meu papel',
+          value: 'Produto, Clean Architecture front-end, modelagem Supabase e UX acessível',
+        },
+        {
+          label: 'Entrega',
+          value:
+            'PWA instalável, catálogo público (/), balcão (/balcao), gerador de arte Canvas e dashboard mensal',
+        },
+        {
+          label: 'Stack',
+          value:
+            'React 19, TypeScript, Vite 8, Tailwind CSS v4, TanStack Query, Zustand, Supabase, Vitest',
+        },
+        { label: 'Período', value: '2026 · produto real em produção' },
+      ],
+      problem: {
+        title: 'O problema',
+        description:
+          'Negócios locais de venda direta sofrem com dois gargalos diários: clientes perguntam sabor por sabor no WhatsApp o que tem no freezer, e o controle manual em papel ou memória gera furos de estoque e retrabalho.',
+        points: [
+          'A operadora do balcão é idosa e usa o celular com uma mão: botões pequenos, fluxos cheios de confirmações ou perda de dados por clique acidental inviabilizariam o uso diário.',
+          'Baixas rápidas em sequência (-1, -1, -5) não podem perder cliques nem sobrescrever o estoque por condição de corrida entre requisições.',
+          'O projeto precisa rodar com custo zero em produção (planos gratuitos da Vercel e Supabase), inclusive com fallback em localStorage quando offline ou sem backend configurado.',
+        ],
+      },
+      decisions: [
+        {
+          choice:
+            'Clean Architecture em camadas + TanStack Query (Server State) vs Zustand (Client State)',
+          why: 'Separar regras puras em domain/ (sem React nem Supabase), orquestração em use-cases/ e adaptadores em infra/ permite testar as regras de catálogo e carrinho com Vitest e trocar Supabase por localStorage sem tocar na UI. TanStack Query cuida do cache remoto e do feed Realtime, enquanto Zustand gerencia carrinho, checkout e filtros.',
+          pros: [
+            'Regras de domínio e store cobertas por testes unitários no Vitest',
+            'Fallback transparente para localStorage em desenvolvimento/offline',
+          ],
+          cons: [
+            'Mais diretórios e contratos iniciais do que um CRUD acoplado diretamente aos componentes',
+          ],
+        },
+        {
+          choice: 'UI otimista + debounce de 450ms + RPC atômica no PostgreSQL',
+          why: 'Ao tocar repetidamente em -1 ou +1 no balcão, atualizar o banco a cada clique geraria rajadas de requisições e race conditions. A interface aplica atualização otimista imediata, acumula os deltas por 450ms e envia uma RPC atômica (GREATEST(0, stock + delta)) ao Supabase.',
+          pros: [
+            'Resposta visual instantânea com feedback háptico (navigator.vibrate) e botão Desfazer em 1 toque',
+            'Zero perda de cliques ou sobrescrita concorrente no estoque',
+          ],
+          cons: [
+            'Exige sincronização cuidadosa entre o acumulador local de deltas e os eventos recebidos via Supabase Realtime',
+          ],
+        },
+        {
+          choice: 'Compressão de imagens no navegador + Supabase Auth com RLS',
+          why: 'Para manter o projeto no plano gratuito do Supabase Storage e carregar rápido no 4G dos clientes, o upload redimensiona fotos para até 640px e converte para WebP/JPEG (~40–60 KB) no próprio navegador antes do envio, removendo automaticamente a foto antiga ao trocar ou excluir.',
+          pros: [
+            'Leitura pública liberada (anon) e escrita/dashboard/upload protegidos por RLS (authenticated)',
+            'Consumo mínimo de banda e armazenamento no Storage',
+          ],
+          cons: [
+            'Dependência de suporte do navegador à API Canvas/WebP para compressão client-side',
+          ],
+        },
+      ],
+      challenges: [
+        {
+          title: 'Acessibilidade diária para uso por idosos no celular',
+          challenge:
+            'Interfaces padrão de painel administrativo têm alvos de toque pequenos, textos densos e risco alto de erro irreversível ao dar baixa no estoque.',
+          solution:
+            'Projetei a tela /balcao com botões táteis largos (>= 56px), touch-action: manipulation, salvamento automático, pulso visual na alteração, aviso de Desfazer que reverte tanto o estoque quanto o registro de venda, e filtro "Precisa Produzir" para itens zerados ou com <= 5 unidades.',
+        },
+        {
+          title: 'Sincronização em tempo real entre balcão, catálogo e checkout',
+          challenge:
+            'Se o último Chup-Chup de um sabor acaba no balcão enquanto o cliente monta o carrinho, o pedido no WhatsApp chegaria com item esgotado.',
+          solution:
+            'Conectei o Supabase Realtime via WebSockets aos hooks do TanStack Query, atualizando o catálogo público instantaneamente e limitando (clamping) automaticamente as quantidades do carrinho ao estoque real disponível.',
+        },
+        {
+          title: 'Divulgação diária sem depender de ferramentas externas',
+          challenge:
+            'A vendedora precisava divulgar os sabores disponíveis do dia no Status do WhatsApp e no portão de casa sem saber usar editores de imagem.',
+          solution:
+            'Implementei geração de lista formatada para WhatsApp, gerador de arte PNG (1080×1920) via HTML5 Canvas pronto para Status/Stories e modal de QR Code imprimível direto no painel.',
+        },
+      ],
+      metrics: {
+        title: 'Indicadores de arquitetura e operação',
+        note: 'Destaques técnicos da operação em produção com custo zero.',
+        items: [
+          {
+            label: 'Custo de infraestrutura',
+            value: 'R$ 0',
+            detail:
+              'Vercel (SPA) + Supabase (Postgres, Realtime, Auth, Storage) nos planos gratuitos',
+          },
+          {
+            label: 'Alvo de toque no balcão',
+            value: '>= 56px',
+            detail:
+              'Botões táteis com debounce de 450ms, RPC atômica e Desfazer em 1 toque',
+          },
+          {
+            label: 'Peso das fotos',
+            value: '~40–60 KB',
+            detail:
+              'Compressão client-side para até 640px em WebP/JPEG antes do upload',
+          },
+          {
+            label: 'Arte para Status',
+            value: '1080×1920',
+            detail:
+              'Card PNG gerado localmente via HTML5 Canvas + QR Code imprimível',
+          },
+        ],
+      },
+    },
+  },
+  {
     slug: 'nft-marketplace',
     name: 'Kurio · NFT Marketplace',
     tagline:
