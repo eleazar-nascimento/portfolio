@@ -595,6 +595,156 @@ export const services: Service[] = [
  */
 export const projects: Project[] = [
   {
+    slug: 'suh-bela-massas',
+    name: 'Suh Bela Massas · Encomendas & Gestão de Fornadas',
+    tagline:
+      'PWA mobile-first com agenda semanal de fornadas, controle transacional de capacidade e painel da cozinha',
+    description:
+      'Aplicação web progressiva (PWA) construída para uma massaria e padaria artesanal gerenciar vendas sob encomenda, fornadas em dias fixos da semana (com horário de corte) e itens de encomenda aberta (com antecedência mínima de preparo). Reúne calendário inteligente no fuso America/Sao_Paulo com reserva de capacidade sem expor dados de clientes, checkout para WhatsApp com Pix, painel da cozinha (/cozinha) com lista consolidada de receitas do dia, dashboard financeiro (Confirmado vs. Previsto) e gerador de 3 templates 1080×1920 via Canvas para Status.',
+    image: '/images/suh-bela-massas.png',
+    tech: [
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+      'TanStack Query',
+      'Zustand',
+      'Supabase',
+      'Vitest',
+      'Playwright',
+    ],
+    repo: 'https://github.com/eleazar-nascimento/suh-bela-massas',
+    demo: 'https://suh-bela-massas.vercel.app',
+    featured: true,
+    year: '2026',
+    caseStudy: {
+      eyebrow: 'ESTUDO DE CASO · PWA & GESTÃO DE PRODUÇÃO',
+      title: 'Suh Bela Massas · Catálogo sob Encomenda, Agenda Semanal & Cozinha',
+      subtitle:
+        'Clean Architecture, regras de corte e antecedência em America/Sao_Paulo, locks transacionais no Postgres e fila consolidada de produção',
+      intro:
+        'Aplicação web progressiva (PWA) mobile-first desenvolvida com React 19, TypeScript 6, Vite 8, Tailwind CSS v4, TanStack React Query v5, Zustand v5 e Supabase (PostgreSQL, RLS, RPCs PL/pgSQL, Auth, Realtime e Storage) para a cozinha artesanal Suh Bela Massas. O sistema conecta o catálogo público sob encomenda (/) — capaz de cruzar fornadas de dias fixos da semana, antecedência de preparo e limite diário de unidades — ao painel administrativo da cozinha (/cozinha), que consolida receitas por data, controla o fluxo de preparo e automatiza a divulgação diária no WhatsApp.',
+      facts: [
+        {
+          label: 'Meu papel',
+          value:
+            'Produto, Clean Architecture + TDD, modelagem SQL/RPC no Supabase e identidade visual autoral',
+        },
+        {
+          label: 'Entrega',
+          value:
+            'PWA instalável, catálogo com agenda semanal (/), painel da cozinha (/cozinha), 3 templates Canvas e suíte Vitest + Playwright',
+        },
+        {
+          label: 'Stack',
+          value:
+            'React 19, TypeScript 6, Vite 8, Tailwind CSS v4, TanStack Query v5, Zustand v5, Supabase, Vitest, Playwright, Biome',
+        },
+        { label: 'Período', value: '2026 · produto real em produção' },
+      ],
+      problem: {
+        title: 'O problema',
+        description:
+          'Padarias e massarias artesanais que trabalham sob encomenda não operam com estoque de prateleira comum: cada receita depende de fermentação, tempo mínimo de preparo, dias certos de fornada e limite físico do forno.',
+        points: [
+          'Produtos com regras de agenda distintas convivem no mesmo cardápio: fornadas fixas da semana (como Quarta do Pão Caseiro de Pizza, com corte na terça às 18h) ao lado de massas sob encomenda aberta com antecedência mínima (ex.: 24h).',
+          'O calendário público precisa bloquear datas lotadas em tempo real para evitar overbooking da cozinha, mas sem jamais expor dados pessoais (PII) dos outros clientes que já encomendaram.',
+          'Anote manual no WhatsApp mistura pedidos de dias diferentes e obriga a cozinheira a somar item por item no papel para descobrir quantas unidades assar em cada manhã.',
+        ],
+      },
+      decisions: [
+        {
+          choice:
+            'Clean Architecture + Ports & Adapters com fallback 100% local (localStorage)',
+          why: 'Isolar entidades e regras puras de calendário/corte em domain/, casos de uso em use-cases/ e contratos em shared/ports/ permitiu desenvolver toda a lógica sob TDD no Vitest e alternar no container de DI entre repositórios Supabase e localStorage (sbm_*) sem alterar uma linha de componente.',
+          pros: [
+            'Regras de datas, cortes, capacidade e carrinho testadas de forma determinística e instantânea',
+            'Aplicação roda 100% offline/local para desenvolvimento, testes E2E e demonstração sem banco remoto',
+          ],
+          cons: [
+            'Exige manter paridade contratual estrita entre os adaptadores PL/pgSQL do Supabase e os repositórios locais',
+          ],
+        },
+        {
+          choice:
+            'RPCs transacionais PL/pgSQL com pg_advisory_xact_lock e proteção de PII via RLS',
+          why: 'Confiar apenas no front-end para validar preço, horário de corte ou capacidade diária abriria brecha para adulteração e condições de corrida. Além disso, liberar SELECT público na tabela orders vazaria telefone e endereço dos clientes.',
+          pros: [
+            'A RPC create_public_order recalcula totais no servidor, valida o corte em America/Sao_Paulo e aplica pg_advisory_xact_lock por (product_id, delivery_date)',
+            'A RPC get_daily_reservations expõe apenas quantidades agregadas por data, mantendo orders protegida por RLS',
+          ],
+          cons: [
+            'Regras críticas de elegibilidade existem tanto no domínio TypeScript (UX imediata) quanto na função SQL (garantia transacional), exigindo testes de contrato SQL',
+          ],
+        },
+        {
+          choice:
+            'Design System autoral artesanal (Light & Dark) + Canvas client-side para marketing',
+          why: 'Para transmitir o cuidado de uma massaria artesanal e eliminar dependência de editores externos na rotina da cozinha, criei uma identidade própria (Farinha Quente, Terracota, Manjericão e Ouro Semolina com Fraunces + Plus Jakarta Sans) que se estende até os materiais gerados pelo painel.',
+          pros: [
+            '3 templates PNG (1080×1920) renderizados localmente via HTML5 Canvas: Agenda da Semana, Especial do Dia e Cardápio sob Encomenda',
+            'Upload de fotos com compressão client-side para <= 640px (WebP/JPEG), economizando banda e Storage',
+          ],
+          cons: [
+            'Desenhar tipografia, quebras de linha e badges diretamente na API imperativa do Canvas 2D exige medição manual de layout',
+          ],
+        },
+      ],
+      challenges: [
+        {
+          title: 'Motor de datas elegíveis e detecção de conflitos em carrinhos mistos',
+          challenge:
+            'Um cliente pode colocar no mesmo carrinho um item exclusivo da fornada de quarta-feira (com corte terça às 18h) e uma lasanha que exige 24h de preparo, ou tentar comprar de madrugada sob fusos diferentes entre navegador e servidor.',
+          solution:
+            'Centralizei os cálculos temporais em funções puras ancoradas em America/Sao_Paulo que cruzam modo do produto (specific_weekdays vs weekly_open), dias ativos da cozinha, datas bloqueadas e saldo diário restante. Quando o carrinho combina itens de dias incompatíveis, a UI explica exatamente qual produto restringe a agenda para resolução em 1 toque.',
+        },
+        {
+          title: 'Prevenção de overbooking concorrente sem expor pedidos públicos',
+          challenge:
+            'Se dois clientes enviarem simultaneamente as últimas unidades de uma fornada limitada de 20 pães, uma checagem simples de leitura seguida de escrita aceitaria ambos os pedidos.',
+          solution:
+            'Na RPC transacional create_public_order (SECURITY DEFINER), apliquei pg_advisory_xact_lock derivado do par (product_id, delivery_date) antes de somar as reservas ativas e gravar o pedido com código único (SBM-...), serializando apenas disputas na mesma receita/data sem travar o restante do cardápio.',
+        },
+        {
+          title: 'Tradução de pedidos individuais em plano diário de cozinha e previsibilidade financeira',
+          challenge:
+            'Na rotina de produção, olhar dezenas de pedidos separados não responde rápido quanto de massa fresca ou molho precisa ir para a bancada hoje nem quanto do mês já está garantido.',
+          solution:
+            'Construí no painel /cozinha uma visão dupla por data que agrupa a fila de status (Pendente → Confirmado → Em preparo → Pronto → Entregue) junto à Lista Consolidada de Produção por receita, somada a lançamento manual de encomendas do WhatsApp e dashboard separando Faturamento Confirmado vs. Previsto.',
+        },
+      ],
+      metrics: {
+        title: 'Indicadores de arquitetura e operação',
+        note: 'Garantias técnicas de consistência, privacidade e automação da operação artesanal.',
+        items: [
+          {
+            label: 'Overbooking em fornadas',
+            value: '0',
+            detail:
+              'Lock transacional pg_advisory_xact_lock por (produto, data) + RLS protegendo PII',
+          },
+          {
+            label: 'Regras de disponibilidade',
+            value: '2 modos',
+            detail:
+              'Dias fixos com corte configurável e encomenda aberta com antecedência em America/Sao_Paulo',
+          },
+          {
+            label: 'Artes para Status',
+            value: '3 templates',
+            detail:
+              'Banners PNG 1080×1920 gerados via Canvas (Agenda, Especial do Dia e Cardápio)',
+          },
+          {
+            label: 'Verificação & TDD',
+            value: '4 camadas',
+            detail:
+              'Testes unitários, integração, contrato SQL no Vitest e fluxos E2E no Playwright',
+          },
+        ],
+      },
+    },
+  },
+  {
     slug: 'catalogo-gelados',
     name: 'Dulka Chup-Chup · Catálogo & Estoque em Tempo Real',
     tagline:

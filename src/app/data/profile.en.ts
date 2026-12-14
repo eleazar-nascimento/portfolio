@@ -369,6 +369,159 @@ export const portfolioDataEn: PortfolioData = {
 
   projects: [
     {
+      slug: 'suh-bela-massas',
+      name: 'Suh Bela Massas · Made-to-Order Catalog & Batch Baking',
+      tagline:
+        'Mobile-first PWA with weekly baking schedules, transactional capacity locks, and a kitchen production dashboard',
+      description:
+        'Progressive Web App (PWA) built for an artisanal pasta shop and bakery to manage made-to-order sales, fixed-weekday baking batches (with cutoff deadlines), and open weekly items (with minimum prep lead hours). Features a timezone-safe calendar (America/Sao_Paulo) with PII-safe daily capacity checks, Pix + WhatsApp checkout, a kitchen admin panel (/cozinha) consolidating daily recipe totals, a Confirmed vs. Projected revenue dashboard, and a 3-template 1080×1920 HTML5 Canvas Story generator.',
+      image: '/images/suh-bela-massas.png',
+      tech: [
+        'React',
+        'TypeScript',
+        'Tailwind CSS',
+        'TanStack Query',
+        'Zustand',
+        'Supabase',
+        'Vitest',
+        'Playwright',
+      ],
+      repo: 'https://github.com/eleazar-nascimento/suh-bela-massas',
+      demo: 'https://suh-bela-massas.vercel.app',
+      featured: true,
+      year: '2026',
+      caseStudy: {
+        eyebrow: 'CASE STUDY · PWA & PRODUCTION PLANNING',
+        title: 'Suh Bela Massas · Made-to-Order Catalog, Weekly Schedule & Kitchen Ops',
+        subtitle:
+          'Clean Architecture, cutoff and lead-time rules in America/Sao_Paulo, transactional Postgres advisory locks, and consolidated prep queues',
+        intro:
+          'Mobile-first Progressive Web App (PWA) built with React 19, TypeScript 6, Vite 8, Tailwind CSS v4, TanStack React Query v5, Zustand v5, and Supabase (PostgreSQL, RLS, PL/pgSQL RPCs, Auth, Realtime, and Storage) for artisanal pasta & bread maker Suh Bela Massas. The platform bridges a public made-to-order catalog (/) — intersecting weekday-specific batches, prep lead hours, and daily oven limits — with a kitchen operations center (/cozinha) that aggregates daily recipe quantities, tracks fulfillment stages, and generates ready-to-post WhatsApp marketing assets.',
+        facts: [
+          {
+            label: 'My role',
+            value:
+              'Product, Clean Architecture + TDD, Supabase SQL/RPC modeling, and bespoke brand UI',
+          },
+          {
+            label: 'Deliverables',
+            value:
+              'Installable PWA, weekly schedule catalog (/), kitchen panel (/cozinha), 3 Canvas Story templates, and Vitest + Playwright suite',
+          },
+          {
+            label: 'Stack',
+            value:
+              'React 19, TypeScript 6, Vite 8, Tailwind CSS v4, TanStack Query v5, Zustand v5, Supabase, Vitest, Playwright, Biome',
+          },
+          { label: 'Timeline', value: '2026 · live product in production' },
+        ],
+        problem: {
+          title: 'The problem',
+          description:
+            'Artisanal bakeries and fresh pasta kitchens operating made-to-order do not run on standard shelf inventory: every recipe depends on fermentation windows, minimum prep lead times, dedicated baking days, and physical oven capacity.',
+          points: [
+            'Products with distinct scheduling rules coexist on the same menu: fixed-weekday batches (such as Wednesday Homemade Pizza Bread with a Tuesday 6 PM cutoff) alongside open weekly items requiring minimum prep lead time (e.g., 24h).',
+            'The public checkout calendar must block sold-out dates in real time to prevent kitchen overbooking while never exposing personal data (PII) of other customers.',
+            'Taking orders manually over WhatsApp mixes delivery dates and forces the cook to tally recipes by hand on paper to figure out how much dough or sauce to prep each morning.',
+          ],
+        },
+        decisions: [
+          {
+            choice:
+              'Clean Architecture + Ports & Adapters with a 100% offline localStorage fallback',
+            why: 'Isolating entities and pure calendar/cutoff rules in domain/, orchestration in use-cases/, and repository contracts in shared/ports/ made it possible to build the core under TDD in Vitest and swap seamlessly in the DI container between Supabase adapters and localStorage (sbm_*) without touching UI components.',
+            pros: [
+              'Deterministic, instant unit and acceptance tests covering date eligibility, cutoffs, capacity, and cart conflicts',
+              'Runs 100% offline/locally out of the box for development, E2E testing, and demos without a remote database',
+            ],
+            cons: [
+              'Requires maintaining strict behavioral parity between Supabase PL/pgSQL adapters and local repositories',
+            ],
+          },
+          {
+            choice:
+              'Transactional PL/pgSQL RPCs with pg_advisory_xact_lock and RLS PII protection',
+            why: 'Trusting the client alone to enforce pricing, cutoff deadlines, or daily batch caps would invite tampering and race conditions — while allowing anonymous SELECT on orders would leak customer phone numbers and addresses.',
+            pros: [
+              'create_public_order recalculates totals server-side, validates cutoffs in America/Sao_Paulo, and acquires a pg_advisory_xact_lock per (product_id, delivery_date)',
+              'get_daily_reservations returns strictly aggregated reserved counts per date while RLS blocks anonymous reads on orders',
+            ],
+            cons: [
+              'Core scheduling invariants live in both TypeScript domain rules (instant UX) and SQL functions (transactional guarantee), requiring SQL contract tests',
+            ],
+          },
+          {
+            choice:
+              'Bespoke artisanal Design System (Light & Dark) + client-side Canvas Story generator',
+            why: 'To reflect the warmth of an artisanal kitchen and remove external design tools from daily operations, I crafted an original palette (Warm Flour, Terracotta, Basil, and Semolina Gold paired with Fraunces + Plus Jakarta Sans) extending directly into automated promotional graphics.',
+            pros: [
+              '3 ready-to-share 1080×1920 PNG templates rendered locally via HTML5 Canvas: Weekly Schedule, Day Special, and Made-to-Order Menu',
+              'Client-side photo compression to <= 640px (WebP/JPEG) before upload, keeping Storage usage minimal',
+            ],
+            cons: [
+              'Rendering multi-line typography, badges, and layout hierarchy through the imperative 2D Canvas API requires custom measurement utilities',
+            ],
+          },
+        ],
+        challenges: [
+          {
+            title:
+              'Timezone-safe date eligibility engine and mixed-cart conflict resolution',
+            challenge:
+              'A customer might combine a Wednesday-only batch item (cutoff Tuesday 6 PM) with a lasagna requiring 24 hours of prep in the same cart, or browse late at night across mismatched client/server timezones.',
+            solution:
+              'Anchored all date calculations in pure functions using America/Sao_Paulo, intersecting product availability mode (specific_weekdays vs. weekly_open), kitchen operating days, blocked holidays, and remaining daily capacity. Whenever cart items have incompatible schedules, the UI pinpoints which item restricts available dates for 1-tap resolution.',
+          },
+          {
+            title:
+              'Preventing concurrent batch overbooking without exposing public order rows',
+            challenge:
+              'If two customers simultaneously submit orders claiming the final loaves of a 20-unit batch, a naive read-then-write check would accept both and overbook the oven.',
+            solution:
+              'Inside the SECURITY DEFINER create_public_order RPC, acquired a transaction-scoped pg_advisory_xact_lock keyed on (product_id, delivery_date) prior to summing active reservations and generating the order code (SBM-...), serializing contention strictly on that recipe/date pair without locking unrelated menu items.',
+          },
+          {
+            title:
+              'Turning individual orders into a daily kitchen prep sheet and revenue forecast',
+            challenge:
+              'During morning prep, scrolling through dozens of individual customer orders does not quickly answer how many trays of pasta or loaves of bread need to be made today, nor how much monthly revenue is already locked in.',
+            solution:
+              'Built a dual date-grouped view in /cozinha pairing the order status workflow (Pending → Confirmed → In Prep → Ready → Delivered) with a Consolidated Production List per recipe, alongside manual WhatsApp order entry and a financial dashboard separating Confirmed vs. Projected revenue.',
+          },
+        ],
+        metrics: {
+          title: 'Architecture & operational indicators',
+          note: 'Technical guarantees around consistency, customer privacy, and artisanal workflow automation.',
+          items: [
+            {
+              label: 'Batch overbooking',
+              value: '0',
+              detail:
+                'Transactional pg_advisory_xact_lock per (product, date) + RLS protecting customer PII',
+            },
+            {
+              label: 'Scheduling modes',
+              value: '2 engines',
+              detail:
+                'Fixed weekdays with cutoff times + open weekly orders with lead hours in America/Sao_Paulo',
+            },
+            {
+              label: 'WhatsApp Story cards',
+              value: '3 templates',
+              detail:
+                '1080×1920 PNG banners rendered via HTML5 Canvas (Schedule, Day Special, Menu)',
+            },
+            {
+              label: 'Verification & TDD',
+              value: '4 layers',
+              detail:
+                'Unit, integration, and SQL contract tests in Vitest + Playwright E2E flows',
+            },
+          ],
+        },
+      },
+    },
+    {
       slug: 'catalogo-gelados',
       name: 'Dulka Chup-Chup · Real-Time Catalog & Inventory',
       tagline:
