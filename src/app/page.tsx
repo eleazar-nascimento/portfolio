@@ -1,10 +1,15 @@
+'use client'
+
+import { useEffect } from 'react'
 import { Image } from '@nextui-org/react'
 import { ArrowRight, Lock } from 'lucide-react'
 import { Link } from 'next-view-transitions'
-import { projects, socials, type Project } from './data/profile'
+import type { Project } from './data/profile'
 import HeroScene from './components/HeroScene'
+import { useLanguage } from './i18n/LanguageContext'
 
 function ProjectCard({ project }: { project: Project }) {
+  const { t } = useLanguage()
   const isLocked = !project.demo && !project.repo
   const hasCaseStudy = Boolean(project.caseStudy)
   const cardClassName = 'group flex flex-col gap-4'
@@ -13,7 +18,7 @@ function ProjectCard({ project }: { project: Project }) {
     <>
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-100 dark:bg-zinc-800/60">
         <Image
-          alt={`Captura de tela do projeto ${project.name}`}
+          alt={t.home.projectScreenshotAlt(project.name)}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           src={project.image}
           radius="none"
@@ -27,7 +32,7 @@ function ProjectCard({ project }: { project: Project }) {
         )}
         {hasCaseStudy && (
           <span className="absolute left-4 top-4 rounded-full bg-zinc-900/80 px-3 py-1 text-xs font-semibold text-white">
-            Estudo de caso
+            {t.home.caseStudyBadge}
           </span>
         )}
       </div>
@@ -45,7 +50,7 @@ function ProjectCard({ project }: { project: Project }) {
         </p>
         {hasCaseStudy && (
           <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-green-600 dark:text-green-400">
-            Ler o estudo de caso
+            {t.home.readCaseStudy}
             <ArrowRight
               size={14}
               aria-hidden="true"
@@ -79,8 +84,14 @@ function ProjectCard({ project }: { project: Project }) {
 }
 
 export default function WorkPage() {
+  const { content, t } = useLanguage()
+  const { profile, projects, socials } = content
   const github = socials.find((s) => s.icon === 'Github')
   const linkedin = socials.find((s) => s.icon === 'Linkedin')
+
+  useEffect(() => {
+    document.title = `${profile.name} | ${profile.role}`
+  }, [profile.name, profile.role])
 
   return (
     <div className="w-full">
@@ -89,24 +100,32 @@ export default function WorkPage() {
         <div className="mx-auto flex w-full max-w-[1100px] flex-col-reverse items-center gap-12 sm:flex-row sm:justify-between">
           <div className="flex flex-col gap-5 max-w-xl">
             <h1 className="font-bold text-[2.5rem] leading-tight text-zinc-900 dark:text-white sm:text-[3.2rem]">
-              Olá, sou Eleazar, um{' '}
-              <span className="text-green-500">desenvolvedor front-end</span>
-              {' '}focado em interfaces que escalam.
+              {t.home.heroGreetingPrefix}
+              <span className="text-green-500">{t.home.heroRoleHighlight}</span>
+              {t.home.heroGreetingSuffix}
             </h1>
 
             <div className="flex flex-col gap-1.5 text-base text-zinc-500 dark:text-zinc-400">
               <p>
-                Frontend Engineer na{' '}
-                <span className="font-semibold text-zinc-900 dark:text-white">Hub Crédito</span>
-                {' '}ex-{' '}
-                <span className="font-semibold text-zinc-900 dark:text-white">UseRH</span>
-                {' '}e{' '}
-                <span className="font-semibold text-zinc-900 dark:text-white">Growth Venture</span>
+                {t.home.heroRoleCurrentPrefix}
+                <span className="font-semibold text-zinc-900 dark:text-white">
+                  Hub Crédito
+                </span>
+                {t.home.heroRoleExPrefix}
+                <span className="font-semibold text-zinc-900 dark:text-white">
+                  UseRH
+                </span>
+                {t.home.heroRoleAnd}
+                <span className="font-semibold text-zinc-900 dark:text-white">
+                  Growth Venture
+                </span>
               </p>
-              <p>Clean Architecture, S.O.L.I.D e React desde 2020</p>
+              <p>{t.home.heroArchitectureLine}</p>
               <p>
-                Pós-graduando em{' '}
-                <span className="font-semibold text-zinc-900 dark:text-white">Engenharia de IA Aplicada</span>
+                {t.home.heroPostgradPrefix}
+                <span className="font-semibold text-zinc-900 dark:text-white">
+                  {t.home.heroPostgradHighlight}
+                </span>
               </p>
             </div>
 
@@ -156,7 +175,7 @@ export default function WorkPage() {
               rel="noopener noreferrer"
               className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
             >
-              Ver todos no GitHub →
+              {t.home.viewAllOnGithub}
             </a>
           )}
         </div>

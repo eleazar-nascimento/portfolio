@@ -2,16 +2,10 @@
 
 import { usePathname } from 'next/navigation'
 import { Link } from 'next-view-transitions'
-import { profile } from '../data/profile'
 import { ThemeSwitcher } from './ThemeSwitcher'
+import { LanguageSwitcher } from './LanguageSwitcher'
+import { useLanguage } from '../i18n/LanguageContext'
 import { useState } from 'react'
-
-const navLinks = [
-  { label: 'Work', href: '/' },
-  { label: 'Play', href: '/play' },
-  { label: 'About', href: '/about' },
-  { label: 'Resume', href: '/resume' },
-]
 
 /** "Work" também fica ativo nas páginas de estudo de caso (/work/<slug>) */
 function isLinkActive(href: string, pathname: string) {
@@ -23,6 +17,14 @@ function isLinkActive(href: string, pathname: string) {
 export function NavbarHeader() {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { content, t } = useLanguage()
+
+  const navLinks = [
+    { label: t.nav.work, href: '/' },
+    { label: t.nav.play, href: '/play' },
+    { label: t.nav.about, href: '/about' },
+    { label: t.nav.resume, href: '/resume' },
+  ]
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-zinc-100 dark:border-white/5">
@@ -32,11 +34,11 @@ export function NavbarHeader() {
           href="/"
           className="font-bold text-lg text-zinc-900 dark:text-white"
         >
-          {profile.name}
+          {content.profile.name}
         </Link>
 
         {/* Links desktop */}
-        <div className="hidden items-center gap-8 sm:flex">
+        <div className="hidden items-center gap-7 sm:flex">
           {navLinks.map((link) => {
             const isActive = isLinkActive(link.href, pathname)
 
@@ -54,15 +56,19 @@ export function NavbarHeader() {
               </Link>
             )
           })}
-          <ThemeSwitcher />
+          <div className="flex items-center gap-3 pl-1">
+            <LanguageSwitcher />
+            <ThemeSwitcher />
+          </div>
         </div>
 
-        {/* Mobile: toggle + switcher */}
-        <div className="flex items-center gap-3 sm:hidden">
+        {/* Mobile: language + theme + menu toggle */}
+        <div className="flex items-center gap-2.5 sm:hidden">
+          <LanguageSwitcher />
           <ThemeSwitcher />
           <button
             type="button"
-            aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
             onClick={() => setMobileOpen(!mobileOpen)}
             className="flex h-8 w-8 items-center justify-center text-zinc-900 dark:text-white"
           >

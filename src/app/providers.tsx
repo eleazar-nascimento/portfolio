@@ -3,12 +3,13 @@
 
 import { NextUIProvider } from '@nextui-org/react'
 import { ThemeProvider as NextThemesProvider } from 'next-themes'
+import { LanguageProvider } from './i18n/LanguageContext'
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <NextUIProvider>
       <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </NextThemesProvider>
     </NextUIProvider>
   )

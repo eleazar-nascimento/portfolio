@@ -3,12 +3,14 @@
 import { Button, Card, CardBody, CardFooter, Chip, Image } from '@nextui-org/react'
 import { ExternalLink, Github } from 'lucide-react'
 import type { Project } from '../data/profile'
+import { useLanguage } from '../i18n/LanguageContext'
 
 type ProjectCardProps = {
   project: Project
 }
 
 export function ProjectCard({ project }: ProjectCardProps) {
+  const { t } = useLanguage()
   const hasLinks = Boolean(project.demo || project.repo)
 
   return (
@@ -20,7 +22,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       <CardBody className="gap-4 p-0">
         <div className="relative overflow-hidden">
           <Image
-            alt={`Captura de tela do projeto ${project.name}`}
+            alt={t.home.projectScreenshotAlt(project.name)}
             className="h-[190px] w-full object-cover"
             radius="none"
             src={project.image}
@@ -68,7 +70,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               size="sm"
               target="_blank"
             >
-              Ver online
+              {t.projectCard.viewOnline}
             </Button>
           )}
           {project.repo && (
@@ -82,7 +84,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               target="_blank"
               variant="bordered"
             >
-              Código
+              {t.projectCard.code}
             </Button>
           )}
         </CardFooter>

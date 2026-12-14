@@ -37,6 +37,8 @@ export type Experience = {
   /** 2 a 4 bullets focados em resultado, não em tarefa */
   highlights: string[]
   stack: string[]
+  /** Exclui experiências pré-desenvolvimento da visualização enxuta do currículo */
+  excludeFromResume?: boolean
 }
 
 export type SkillGroup = {
@@ -139,6 +141,45 @@ export type Education = {
   period: string
   /** Curso em andamento */
   ongoing?: boolean
+}
+
+export type ProfileInfo = {
+  name: string
+  fullName: string
+  role: string
+  seniority: string
+  location: string
+  availability: string
+  photo: string
+  resume: string
+  headline: string
+  summary: string
+}
+
+export type AboutInfo = {
+  title: string
+  subtitle: string
+  paragraphs: string[]
+  stats: { value: string; label: string }[]
+  values: string[]
+}
+
+export type LanguageItem = {
+  name: string
+  level: string
+}
+
+export type PortfolioData = {
+  profile: ProfileInfo
+  about: AboutInfo
+  experiences: Experience[]
+  education: Education[]
+  certifications: string[]
+  languages: LanguageItem[]
+  skillGroups: SkillGroup[]
+  services: Service[]
+  projects: Project[]
+  socials: Social[]
 }
 
 // ---------------------------------------------------------------------------
@@ -345,6 +386,7 @@ export const experiences: Experience[] = [
       'Base sólida em resolução de problemas que carrego até hoje no desenvolvimento.',
     ],
     stack: ['Suporte técnico', 'Infraestrutura', 'Windows'],
+    excludeFromResume: true,
   },
 ]
 
@@ -1765,3 +1807,16 @@ export const navLinks = [
   { label: 'HABILIDADES', href: `#${sectionIds.skills}`, id: sectionIds.skills },
   { label: 'CONTATO', href: `#${sectionIds.contact}`, id: sectionIds.contact },
 ]
+
+export const portfolioDataPt: PortfolioData = {
+  profile,
+  about,
+  experiences,
+  education,
+  certifications,
+  languages,
+  skillGroups,
+  services,
+  projects,
+  socials,
+}
