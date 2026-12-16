@@ -595,6 +595,158 @@ export const services: Service[] = [
  */
 export const projects: Project[] = [
   {
+    slug: 'rag-engine',
+    name: 'RAG Engine · Motor Adaptativo em Rust & MCP',
+    tagline:
+      'Motor de RAG multi-projeto em Rust unindo busca híbrida (ChromaDB + Tantivy BM25), hierarquia Small-to-Big, CRAG e servidor MCP nativo',
+    description:
+      'Motor de Retrieval-Augmented Generation multi-tenant escrito em Rust (Axum + Tokio) que combina as 4 arquiteturas avançadas de RAG em um único binário: Hybrid RAG (ChromaDB vetorial + Tantivy BM25 lexical via Reciprocal Rank Fusion), Hierarchical RAG em 3 níveis (Documento → Seção → Chunk com expansão Small-to-Big), Multi-Query concorrente e Corrective RAG (CRAG) com grader de relevância, reescrita automática e fallback web via Tavily. Expõe API HTTP com trace completo, servidor MCP nativo (stdio JSON-RPC 2.0) e CLI de avaliação comparativa (Evals).',
+    image: '/images/rag-engine.png',
+    tech: [
+      'Rust',
+      'Tokio',
+      'Axum',
+      'ChromaDB',
+      'Tantivy',
+      'Gemini AI',
+      'MCP',
+      'Docker',
+    ],
+    repo: 'https://github.com/eleazar-nascimento/rag-engine',
+    featured: true,
+    year: '2026',
+    caseStudy: {
+      eyebrow: 'ESTUDO DE CASO · ENGENHARIA DE IA & RUST',
+      title: 'RAG Engine · Pipeline Adaptativo em Rust com ChromaDB, Tantivy & MCP',
+      subtitle:
+        'Busca híbrida RRF, indexação hierárquica Small-to-Big, Multi-Query concorrente, Corrective RAG e servidor MCP nativo em binário único',
+      intro:
+        'Motor de RAG multi-projeto desenvolvido em Rust (Edition 2021) com Axum 0.8, Tokio, Tantivy 0.22, ChromaDB, pulldown-cmark e Gemini para superar as limitações dos pipelines ingênuos de busca vetorial. Em vez de depender de frameworks pesados em Python, o projeto compila em um único binário de alta performance capaz de operar em três frentes: API HTTP com telemetria detalhada por estágio (/v1/query), servidor MCP nativo via stdio para plugar bases de conhecimento diretamente em agentes e IDEs (Antigravity, Cursor, Claude Desktop) e CLI de Evals para benchmark objetivo entre 5 estratégias de recuperação.',
+      facts: [
+        {
+          label: 'Meu papel',
+          value:
+            'Arquitetura de IA aplicada, implementação em Rust, servidor MCP e suíte de Evals',
+        },
+        {
+          label: 'Entrega',
+          value:
+            'Pipeline com 5 modos de RAG, API HTTP Axum, servidor MCP (JSON-RPC 2.0), CLI de Evals e Docker Compose',
+        },
+        {
+          label: 'Stack',
+          value:
+            'Rust, Tokio, Axum 0.8, Tantivy (BM25), ChromaDB, pulldown-cmark, Gemini API, Tavily, Docker',
+        },
+        {
+          label: 'Período',
+          value: '2026 · engenharia de IA aplicada',
+        },
+      ],
+      problem: {
+        title: 'O problema',
+        description:
+          'Pipelines tradicionais de Naive RAG (quebrar textos em blocos fixos e buscar apenas por similaridade de cosseno) falham rapidamente quando aplicados a documentação técnica real e múltiplos repositórios.',
+        points: [
+          'Embeddings densos capturam intenção semântica, mas erram termos exatos como nomes de endpoints, flags de configuração, códigos de regra ou identificadores que exigem busca lexical (BM25).',
+          'Chunks pequenos melhoram a precisão da busca, mas entregam contexto mutilado ao LLM; chunks grandes preservam contexto, mas diluem o vetor e derrubam o ranking.',
+          'Sem avaliação ativa do contexto recuperado, o modelo tenta responder mesmo quando os trechos trazidos são ambíguos ou irrelevantes, gerando alucinações silenciosas.',
+        ],
+      },
+      decisions: [
+        {
+          choice:
+            'Binário único em Rust (Axum + Tokio + Tantivy embutido) em vez de stack Python tradicional',
+          why: 'Combinar indexação lexical BM25 em disco, chamadas assíncronas paralelas e protocolo MCP via stdio pede baixa latência, tipagem estrita e inicialização instantânea. Com Tantivy embutido no processo Rust e Tokio coordenando I/O concorrente com ChromaDB e Gemini, o motor roda sem overhead de runtime ou garbage collector.',
+          pros: [
+            'Um único executável atende API HTTP (serve), servidor MCP (mcp) e benchmark comparativo (eval)',
+            'Fan-out paralelo real via tokio::task::JoinSet nas reformulações Multi-Query com consumo mínimo de memória',
+          ],
+          cons: [
+            'Implementação manual dos clientes HTTP/JSON-RPC e algoritmos de fusão sem atalhos prontos de LangChain/LlamaIndex',
+          ],
+        },
+        {
+          choice:
+            'AST Markdown em 3 níveis (Documento → Seção → Chunk) + Hybrid RRF e expansão Small-to-Big',
+          why: 'Em vez de fatiar strings às cegas, o parser pulldown-cmark reconstrói a árvore estrutural do Markdown preservando o heading_path (H1 > H2 > H3). A busca cruza vetores (ChromaDB) e BM25 (Tantivy) via Reciprocal Rank Fusion nos chunks finos, filtra top-down por documento e expande os melhores hits para a seção pai completa (Small-to-Big).',
+          pros: [
+            'Alta precisão na recuperação (chunk fino) aliada a contexto completo e coeso na geração (seção pai)',
+            'Isolamento multi-tenant nativo e deduplicação determinística por hash SHA-256 (content_hash)',
+          ],
+          cons: [
+            'Indexa mais unidades por documento (níveis document, section e chunk) em troca de melhor qualidade contextual',
+          ],
+        },
+        {
+          choice:
+            'Pipeline Adaptativo Corrective RAG (CRAG) em duas passadas em vez de Multi-Query fixo',
+          why: 'Disparar reformulações paralelas de LLM e busca externa em toda consulta encarece e atrasa perguntas diretas. O modo padrão crag_full executa primeiro uma passada híbrida hierárquica rápida e aciona um CRAG Grader estruturado (relevant / ambiguous / irrelevant).',
+          pros: [
+            'Caminho rápido de baixa latência quando o contexto local já tem alta confiança',
+            'Auto-correção em consultas difíceis: reescreve a query, relaxa filtros, escala para Multi-Query e usa fallback web opcional (Tavily) ou recusa honesta contra alucinações',
+          ],
+          cons: [
+            'Consultas ambíguas que exigem escalonamento para a Passada 2 incorrem em uma chamada extra ao LLM avaliador',
+          ],
+        },
+      ],
+      challenges: [
+        {
+          title: 'Pureza do stream JSON-RPC 2.0 no servidor MCP via stdio',
+          challenge:
+            'Clientes MCP (como Antigravity, Cursor e Claude Desktop) conversam com o binário pela entrada/saída padrão (stdin/stdout). Qualquer log de inicialização do Tantivy, trace HTTP ou warning impresso em stdout quebra imediatamente o parser JSON-RPC do host.',
+          solution:
+            'Projetei o entrypoint MCP (src/mcp.rs) redirecionando toda a árvore do tracing-subscriber estritamente para stderr quando iniciado com o argumento mcp, expondo as tools rag_query, rag_ingest_document e rag_ingest_directory sobre o exato mesmo núcleo de domínio da API HTTP.',
+        },
+        {
+          title: 'Fusão Multi-List RRF e colapso sem duplicação no Small-to-Big',
+          challenge:
+            'Quando três chunks diferentes da mesma seção pontuam alto tanto no ChromaDB quanto no Tantivy (e em múltiplas queries reformuladas), expandir cada chunk ingenuamente repetiria a mesma seção três vezes no prompt enviado ao Gemini.',
+          solution:
+            'Implementei Reciprocal Rank Fusion generalizado para N listas ranqueadas preservando vector_rank, bm25_rank e rrf_score nas citações, seguido de um passo de promoção hierárquica que agrupa chunks irmãos pelo parent_id da seção mantendo o maior score acumulado.',
+        },
+        {
+          title: 'Observabilidade determinística (RetrievalTrace) e prova empírica via Eval CLI',
+          challenge:
+            'Ajustar pesos de recuperação ou prompts de CRAG no escuro costuma melhorar uma pergunta e piorar outras dez sem que o desenvolvedor perceba.',
+          solution:
+            'Instrumentei cada resposta com um RetrievalTrace completo (estratégias acionadas, queries geradas, hits por motor, notas do CRAG e StageTiming em milissegundos) e construí o subcomando cargo run -- eval, que executa datasets de teste nos 5 modos e gera uma tabela Markdown comparando Source Hit@K, Keyword Recall, escalonamentos CRAG e latência média.',
+        },
+      ],
+      metrics: {
+        title: 'Indicadores de arquitetura e engenharia',
+        note: 'Capacidades técnicas do motor compilado em Rust e instrumentado para produção.',
+        items: [
+          {
+            label: 'Arquiteturas de RAG',
+            value: '4 em 1',
+            detail:
+              'Hybrid RRF, Hierarchical Small-to-Big, Multi-Query concorrente e Corrective RAG',
+          },
+          {
+            label: 'Modos avaliáveis',
+            value: '5 modos',
+            detail:
+              'Eval CLI comparando Source Hit@K, Keyword Recall, CRAG Escalations e latência',
+          },
+          {
+            label: 'Hierarquia de índice',
+            value: '3 níveis',
+            detail:
+              'AST Markdown em Documento → Seção → Chunk com isolamento multi-tenant e SHA-256',
+          },
+          {
+            label: 'Interfaces no binário',
+            value: '3 frentes',
+            detail:
+              'API REST Axum (/v1/query), Servidor MCP nativo (stdio JSON-RPC 2.0) e CLI de Evals',
+          },
+        ],
+      },
+    },
+  },
+  {
     slug: 'suh-bela-massas',
     name: 'Suh Bela Massas · Encomendas & Gestão de Fornadas',
     tagline:

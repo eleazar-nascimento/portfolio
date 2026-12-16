@@ -369,6 +369,158 @@ export const portfolioDataEn: PortfolioData = {
 
   projects: [
     {
+      slug: 'rag-engine',
+      name: 'RAG Engine · Adaptive Rust Engine & MCP Server',
+      tagline:
+        'Multi-tenant RAG engine in Rust uniting hybrid search (ChromaDB + Tantivy BM25), Small-to-Big hierarchy, CRAG, and a native MCP server',
+      description:
+        'Multi-tenant Retrieval-Augmented Generation engine written in Rust (Axum + Tokio) combining 4 advanced RAG architectures inside a single compiled binary: Hybrid RAG (ChromaDB dense vectors + embedded Tantivy BM25 fused via Reciprocal Rank Fusion), 3-level Hierarchical RAG (Document → Section → Chunk with Small-to-Big expansion), concurrent Multi-Query fan-out, and self-healing Corrective RAG (CRAG) with relevance grading, query rewriting, and optional Tavily web fallback. Ships with a full-trace HTTP API, a native stdio MCP server (JSON-RPC 2.0), and a comparative Evals CLI.',
+      image: '/images/rag-engine.png',
+      tech: [
+        'Rust',
+        'Tokio',
+        'Axum',
+        'ChromaDB',
+        'Tantivy',
+        'Gemini AI',
+        'MCP',
+        'Docker',
+      ],
+      repo: 'https://github.com/eleazar-nascimento/rag-engine',
+      featured: true,
+      year: '2026',
+      caseStudy: {
+        eyebrow: 'CASE STUDY · AI ENGINEERING & RUST',
+        title: 'RAG Engine · Adaptive Rust Pipeline with ChromaDB, Tantivy & MCP',
+        subtitle:
+          'Hybrid RRF search, 3-level Small-to-Big hierarchy, concurrent Multi-Query, Corrective RAG, and a native MCP server in a single binary',
+        intro:
+          'Multi-project RAG engine built in Rust (2021 Edition) with Axum 0.8, Tokio, Tantivy 0.22, ChromaDB, pulldown-cmark, and Gemini to overcome the failure modes of naive vector-only pipelines. Rather than relying on heavy Python orchestration frameworks, the system compiles into a single high-performance binary operating across three surfaces: an HTTP API with per-stage telemetry (/v1/query), a native stdio MCP server plugging project knowledge directly into AI coding agents (Antigravity, Cursor, Claude Desktop), and an Evals CLI benchmarking 5 retrieval modes side by side.',
+        facts: [
+          {
+            label: 'My role',
+            value:
+              'Applied AI architecture, Rust systems implementation, MCP server, and Evals suite',
+          },
+          {
+            label: 'Deliverables',
+            value:
+              '5-mode adaptive RAG pipeline, Axum HTTP API, native MCP server (JSON-RPC 2.0), Evals CLI, and Docker Compose',
+          },
+          {
+            label: 'Stack',
+            value:
+              'Rust, Tokio, Axum 0.8, Tantivy (BM25), ChromaDB, pulldown-cmark, Gemini API, Tavily, Docker',
+          },
+          {
+            label: 'Timeline',
+            value: '2026 · applied AI engineering',
+          },
+        ],
+        problem: {
+          title: 'The problem',
+          description:
+            'Conventional Naive RAG setups (splitting files into flat fixed-size chunks and querying purely by cosine similarity) break down quickly against real technical documentation and multi-repository workspaces.',
+          points: [
+            'Dense vector embeddings capture broad semantics well, yet frequently miss exact lexical tokens such as endpoint paths, config flags, rule codes, or domain identifiers where BM25 excels.',
+            'Small chunks sharpen retrieval matching but feed truncated context to the LLM; large chunks preserve context but dilute vector representations and hurt ranking accuracy.',
+            'Without active grading of retrieved context, the generator tries to answer even when retrieved passages are ambiguous or off-topic, producing confident hallucinations.',
+          ],
+        },
+        decisions: [
+          {
+            choice:
+              'Single Rust binary (Axum + Tokio + embedded Tantivy) instead of a Python RAG framework',
+            why: 'Combining on-disk BM25 lexical indexing, parallel async fan-out, and a local stdio MCP server demands predictable low latency, strict type safety, and instant cold starts. Embedding Tantivy directly inside the Rust process while Tokio coordinates concurrent ChromaDB and Gemini I/O eliminates runtime and GC overhead.',
+            pros: [
+              'One compiled binary powers the REST API (serve), MCP server (mcp), and comparative benchmark runner (eval)',
+              'True concurrent Multi-Query execution via tokio::task::JoinSet with minimal memory footprint',
+            ],
+            cons: [
+              'Requires implementing HTTP/JSON-RPC adapters and rank-fusion algorithms directly without off-the-shelf LangChain shortcuts',
+            ],
+          },
+          {
+            choice:
+              '3-level Markdown AST (Document → Section → Chunk) + Hybrid RRF & Small-to-Big expansion',
+            why: 'Instead of slicing raw strings blindly, pulldown-cmark parses the Markdown AST while preserving the full heading_path (H1 > H2 > H3). Queries fuse dense vectors (ChromaDB) and lexical BM25 (Tantivy) via Reciprocal Rank Fusion over fine chunks, apply top-down document filtering, and expand winning chunks back to their parent section (Small-to-Big).',
+            pros: [
+              'High-precision retrieval matching (fine chunks) paired with rich, coherent synthesis context (parent sections)',
+              'Built-in multi-tenant isolation and deterministic SHA-256 deduplication (content_hash)',
+            ],
+            cons: [
+              'Indexes more structural units per file (document, section, and chunk levels) in exchange for superior context quality',
+            ],
+          },
+          {
+            choice:
+              'Two-pass Adaptive Corrective RAG (CRAG) instead of running Multi-Query on every request',
+            why: 'Firing parallel LLM query rewrites and external web searches on every single prompt adds unnecessary latency and cost to straightforward questions. The default crag_full mode runs a fast Pass 1 hybrid-hierarchical lookup first and evaluates results with a structured CRAG Grader (relevant / ambiguous / irrelevant).',
+            pros: [
+              'Fast, low-cost single-pass execution whenever local knowledge already yields high confidence',
+              'Self-healing escalation on hard queries: rewrites the prompt, relaxes document filters, fans out to Multi-Query, and triggers optional Tavily web fallback or honest refusal',
+            ],
+            cons: [
+              'Ambiguous queries requiring Pass 2 escalation incur an extra grader/rewrite round-trip',
+            ],
+          },
+        ],
+        challenges: [
+          {
+            title: 'Keeping stdout strictly pure for MCP JSON-RPC 2.0 framing',
+            challenge:
+              'MCP host clients (such as Antigravity, Cursor, and Claude Desktop) communicate with the binary over stdin/stdout. Any stray Tantivy boot log, tracing line, or warning printed to stdout immediately corrupts the host’s JSON-RPC stream.',
+            solution:
+              'Engineered the MCP entrypoint (src/mcp.rs) to route all tracing-subscriber output exclusively to stderr whenever launched in mcp mode, exposing rag_query, rag_ingest_document, and rag_ingest_directory cleanly over the exact same pipeline core used by Axum.',
+          },
+          {
+            title: 'Multi-List RRF fusion and deduplicated Small-to-Big promotion',
+            challenge:
+              'When three sibling chunks from the same Markdown section rank near the top across both ChromaDB and Tantivy (and across multiple rewritten queries), naively expanding each chunk would stuff the exact same parent section into the Gemini prompt three times.',
+            solution:
+              'Implemented generalized N-list Reciprocal Rank Fusion preserving vector_rank, bm25_rank, and rrf_score on citations, followed by a hierarchical promotion pass that collapses sibling chunks by section parent_id while retaining their peak fused score.',
+          },
+          {
+            title: 'Per-stage observability (RetrievalTrace) and empirical Eval CLI',
+            challenge:
+              'Tuning retrieval weights or CRAG prompts by intuition alone often fixes one edge case while silently regressing ten others.',
+            solution:
+              'Instrumented every query with a full RetrievalTrace (strategies triggered, generated sub-queries, per-engine hit counts, CRAG confidence grades, and millisecond StageTiming) and built cargo run -- eval to benchmark evaluation datasets across all 5 modes in a single Markdown report (Source Hit@K, Keyword Recall, CRAG Escalations, and Avg Latency).',
+          },
+        ],
+        metrics: {
+          title: 'Architecture & engineering indicators',
+          note: 'Technical capabilities of the compiled Rust engine and evaluation suite.',
+          items: [
+            {
+              label: 'RAG architectures',
+              value: '4 in 1',
+              detail:
+                'Hybrid RRF, Hierarchical Small-to-Big, concurrent Multi-Query, and Corrective RAG',
+            },
+            {
+              label: 'Benchmarkable modes',
+              value: '5 modes',
+              detail:
+                'Eval CLI measuring Source Hit@K, Keyword Recall, CRAG Escalations, and latency',
+            },
+            {
+              label: 'Index hierarchy',
+              value: '3 levels',
+              detail:
+                'Markdown AST split into Document → Section → Chunk with multi-tenant SHA-256 IDs',
+            },
+            {
+              label: 'Binary surfaces',
+              value: '3 interfaces',
+              detail:
+                'Axum REST API (/v1/query), native stdio MCP Server (JSON-RPC 2.0), and Evals CLI',
+            },
+          ],
+        },
+      },
+    },
+    {
       slug: 'suh-bela-massas',
       name: 'Suh Bela Massas · Made-to-Order Catalog & Batch Baking',
       tagline:
