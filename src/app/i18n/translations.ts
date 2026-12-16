@@ -62,6 +62,7 @@ export type UITranslations = {
     challengeLabel: string
     solutionLabel: string
     openLiveLandingPage: string
+    openBranchOnGithub: (branch: string) => string
     allProjects: string
     nextCaseStudy: (name: string) => string
   }
@@ -141,6 +142,7 @@ export const uiTranslations: Record<Locale, UITranslations> = {
       challengeLabel: 'O desafio: ',
       solutionLabel: 'A solução: ',
       openLiveLandingPage: 'Abrir Landing Page ao vivo',
+      openBranchOnGithub: (branch) => `Ver branch ${branch} no GitHub`,
       allProjects: 'Todos os projetos',
       nextCaseStudy: (name) => `Próximo estudo de caso: ${name}`,
     },
@@ -220,6 +222,7 @@ export const uiTranslations: Record<Locale, UITranslations> = {
       challengeLabel: 'The challenge: ',
       solutionLabel: 'The solution: ',
       openLiveLandingPage: 'Open live Landing Page',
+      openBranchOnGithub: (branch) => `View ${branch} branch on GitHub`,
       allProjects: 'All projects',
       nextCaseStudy: (name) => `Next case study: ${name}`,
     },

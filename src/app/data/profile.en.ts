@@ -369,6 +369,158 @@ export const portfolioDataEn: PortfolioData = {
 
   projects: [
     {
+      slug: 'medan-spa',
+      name: 'Medan Digital Services Portal · GovTech SPA',
+      tagline:
+        'GovTech citizen portal featuring View Transitions API, CSS Scroll-Driven Animations, trilingual i18n, and universal accessibility',
+      description:
+        'Citizen-centric digital public services Single Page Application (SPA) built with React 19, TypeScript 6, Vite 8, and Tailwind CSS v4. Features persona-driven service discovery (Students, Families, Seniors, and Business Owners), spatial card-to-modal morphing via the native View Transitions API (document.startViewTransition), compositor-thread CSS Scroll-Driven Animations (with IntersectionObserver fallback), real-time municipal budget transparency dashboards, live font scaling (A-/A/A+), and instant trilingual switching (PT-BR, EN, and ID).',
+      image: '/images/medan-spa.png',
+      tech: [
+        'React',
+        'TypeScript',
+        'Vite',
+        'Tailwind CSS',
+        'View Transitions API',
+        'i18n',
+        'Accessibility',
+      ],
+      repo: 'https://github.com/eleazar-nascimento/medan-spa',
+      demo: 'https://medan-spa.vercel.app',
+      featured: true,
+      year: '2026',
+      caseStudy: {
+        eyebrow: 'CASE STUDY · GOVTECH & MODERN WEB APIS',
+        title: 'Digital Public Services Portal · City of Medan (GovTech SPA)',
+        subtitle:
+          'Spatial continuity via View Transitions API, 60/120fps CSS Scroll-Driven Animations, persona-driven UX, and trilingual i18n',
+        intro:
+          'Single Page Application (SPA) unifying municipal citizen services (GovTech) built with React 19, TypeScript 6, Vite 8, and Tailwind CSS v4, localized in Portuguese (pt-BR) alongside live parity for English (en) and Indonesian (id). Rather than pulling in heavy JS animation runtimes, the portal leans on modern native Web APIs — the View Transitions API and CSS Scroll-Driven Animations with progressive enhancement — delivering seamless spatial transitions, accessible keyboard focus management, and interactive open-government dashboards.',
+        facts: [
+          {
+            label: 'My role',
+            value:
+              'Front-end architecture, accessible Design System, native Web Animation APIs, and trilingual i18n',
+          },
+          {
+            label: 'Deliverables',
+            value:
+              'Full GovTech hub, predictive search, persona journeys, budget transparency dashboard, public agenda, and a11y toolbar',
+          },
+          {
+            label: 'Stack',
+            value:
+              'React 19, TypeScript 6, Vite 8, Tailwind CSS v4, View Transitions API, CSS Scroll-Driven Animations, Lucide Icons',
+          },
+          { label: 'Timeline', value: '2026 · GovTech case study' },
+        ],
+        problem: {
+          title: 'The problem',
+          description:
+            'Municipal portals and citizen platforms frequently fail the people who rely on them most: department-siloed navigation, bureaucratic jargon, poor legibility for older adults, and abrupt screen jumps that disorient users across varying levels of digital literacy.',
+          points: [
+            'Radically different citizen journeys share the same entry point: a student applying for a scholarship, a family requesting civil records, a senior booking healthcare, and a business owner renewing permits.',
+            'Abrupt DOM swaps when opening service modals, switching official notice tabs, or toggling theme/language break spatial context.',
+            'Main-thread JavaScript scroll listeners introduce frame drops (jank) on mid-range mobile devices and often neglect reduced-motion preferences.',
+          ],
+        },
+        decisions: [
+          {
+            choice:
+              'Native View Transitions API (document.startViewTransition + flushSync) instead of Framer Motion',
+            why: 'To preserve spatial continuity morphing a clicked service card (.service-card-item.selected) directly into the request modal (#detail-modal-hero) — and smoothing tab, theme, and language switches — without shipping a heavy JS layout-projection library.',
+            pros: [
+              'Hardware-accelerated geometry and opacity interpolation in the browser top layer with 0 KB of external dependencies',
+              'Clean, instant fallback on browsers that do not yet expose startViewTransition',
+            ],
+            cons: [
+              'Requires coordinating React flushSync with deterministic view-transition-name cleanup and manual accessible focus routing',
+            ],
+          },
+          {
+            choice:
+              'CSS Scroll-Driven Animations with Progressive Enhancement via CSS.supports',
+            why: 'Binding section entry/exit reveals (animation-timeline: view()) and the shrinking header (animation-timeline: scroll(block root)) directly to the CSS compositor thread eliminates per-frame main-thread JS work.',
+            pros: [
+              'Locked 60/120fps scrolling while natively honoring @media (prefers-reduced-motion: no-preference)',
+              'Automatic 21-threshold IntersectionObserver fallback whenever CSS.supports detects missing timeline support',
+            ],
+            cons: [
+              'Requires maintaining and testing both CSS compositor timelines and the JS observer fallback path',
+            ],
+          },
+          {
+            choice:
+              'Strictly typed trilingual i18n (PT-BR, EN, ID) + Universal Accessibility controls',
+            why: 'Fetching async JSON translation bundles mid-session risks flashes or layout shifts. I modeled a single compile-time TypeScript contract (interface Translations) via React Context paired with document-level font scaling (14px / 16px / 18px) and high-contrast theming.',
+            pros: [
+              '0ms switching across Portuguese, English, and Indonesian with full compile-time key parity',
+              'Practical digital inclusion via A-/A/A+ typography controls, Light/Dark contrast modes, and quick-action FAB shortcuts',
+            ],
+            cons: [
+              'All three dictionaries ship in the initial bundle — a deliberate trade-off well suited to a focused municipal portal',
+            ],
+          },
+        ],
+        challenges: [
+          {
+            title:
+              'Accessible shared-element morphing between dynamic cards and the service modal',
+            challenge:
+              'Under the View Transitions API, two live DOM elements cannot share the same view-transition-name at once, and visual morphing does not move keyboard focus into the newly opened dialog.',
+            solution:
+              'Tagged strictly the active card with .selected prior to invoking startViewTransition + flushSync, awaited transition.finished to route keyboard focus programmatically onto #detail-heading inside the modal, and cleaned up temporary classes upon close.',
+          },
+          {
+            title:
+              'Persona-driven discovery and predictive search without page reloads',
+            challenge:
+              'Citizens rarely know which municipal department owns a given service; forcing them through org-chart menus drives up drop-off rates.',
+            solution:
+              'Combined three complementary entry paths wired to the same service request modal: instant predictive autocomplete in the Navbar, priority quick-access cards showing estimated completion times (5 min / 10 min / live), and demographic tracks for Students, Families, Seniors, and Business Owners.',
+          },
+          {
+            title:
+              'Interactive Open-Government Transparency dashboard and municipal agenda',
+            challenge:
+              'Public budget execution figures, ombudsman metrics (e-Ouvidoria), and public hearing schedules are typically buried inside static PDFs that are painful to read on mobile.',
+            solution:
+              'Built responsive analytical cards with viewport-triggered CountUp animations, real-time budget execution progress bars (9.2 transparency index), and an interactive monthly calendar that filters and highlights city events when a date is clicked.',
+          },
+        ],
+        metrics: {
+          title: 'Engineering & UX indicators',
+          note: 'Technical highlights across performance, accessibility, and modern Web APIs.',
+          items: [
+            {
+              label: 'Animation & i18n libs',
+              value: '0 KB',
+              detail:
+                'Built purely on View Transitions API, CSS Scroll-Driven Animations, and React Context',
+            },
+            {
+              label: 'Multilingual parity',
+              value: '3 locales',
+              detail:
+                'Portuguese (PT-BR), English (EN), and Indonesian (ID) with strict TypeScript contracts',
+            },
+            {
+              label: 'Citizen journeys',
+              value: '4 personas',
+              detail:
+                'Dedicated tracks for Students, Families, Seniors, and Businesses + A-/A/A+ font scaling',
+            },
+            {
+              label: 'Scroll smoothness',
+              value: '60/120 fps',
+              detail:
+                'Compositor-thread CSS timelines backed by an IntersectionObserver fallback',
+            },
+          ],
+        },
+      },
+    },
+    {
       slug: 'rag-engine',
       name: 'RAG Engine · Adaptive Rust Engine & MCP Server',
       tagline:
@@ -1330,9 +1482,10 @@ export const portfolioDataEn: PortfolioData = {
     {
       slug: 'b2b-logistics-dashboard',
       name: 'Enterprise B2B Logistics Dashboard',
-      tagline: 'Logistics dashboard browsing 10,000 shipments without freezing the DOM',
+      tagline:
+        'Full-stack logistics dashboard (React + Bun/Elysia/SQLite) handling 10,000 shipments with virtualized tables and Kanban',
       description:
-        'B2B analytics dashboard for logistics operations: shipment KPIs, status charts, and a 10,000-row data table with search, filtering, server-side sorting, and pagination. Rows are virtualized with TanStack Virtual, async server state lives in TanStack Query, and all UI state (filters, page, sort order) is synced to the URL so any operational slice can be shared via link.',
+        'Enterprise B2B analytics platform for logistics operations: real-time KPIs, Recharts breakdowns, Kanban workflow, and a virtualized 10,000-row table (TanStack Virtual) with search, filtering, server-side sorting, and URL-synced state. Expanded into a full-stack architecture on branch feat/v2-elysia-kanban featuring a modular S.O.L.I.D backend built with Bun, Elysia, and Drizzle ORM (SQLite) connected via a Hybrid Domain Gateway.',
       image: '/images/b2b-dashboard.png',
       tech: [
         'React',
@@ -1340,33 +1493,36 @@ export const portfolioDataEn: PortfolioData = {
         'Vite',
         'TanStack Query',
         'TanStack Virtual',
-        'Tailwind CSS',
-        'Recharts',
+        'Bun',
+        'Elysia',
+        'Drizzle ORM',
       ],
       repo: 'https://github.com/eleazar-nascimento/b2b-dashboard',
       demo: 'https://b2b-dashboard-chi-one.vercel.app',
       featured: true,
       year: '2026',
       caseStudy: {
-        eyebrow: 'CASE STUDY',
+        eyebrow: 'CASE STUDY · FRONT-END & V2 BACK-END',
         title: 'Enterprise B2B Logistics Dashboard',
         subtitle:
-          'Logistics analytics dashboard navigating 10,000 shipments without freezing the DOM',
+          '10,000-shipment analytics dashboard without DOM lag + modular Bun/Elysia/Drizzle API on branch feat/v2-elysia-kanban',
         intro:
-          'Enterprise B2B logistics analytics dashboard engineered to handle high data volumes at peak performance using modern React primitives: React 19, Vite, TanStack Query, and TanStack Virtual. The interface brings together shipment KPIs, status breakdowns, and a 10,000-record table supporting search, filtering, server-side sorting, and pagination.',
+          'Enterprise B2B logistics analytics platform (NEXUS Logistics) engineered to handle high data volumes at peak speed with React 19, Vite, TanStack Query, and TanStack Virtual — uniting shipment KPIs, status charts, end-to-end tracking timelines, and a 10,000-record virtualized table synced to the URL. In its full-stack v2 evolution on branch feat/v2-elysia-kanban, the project adds a modular S.O.L.I.D backend in Bun + Elysia + Drizzle SQLite (api/), an operational Kanban board, and a Hybrid Domain Gateway on the client.',
         facts: [
           {
             label: 'My role',
-            value: 'Front-end architecture and development',
+            value:
+              'Front-end architecture and full-stack v2 evolution (S.O.L.I.D API + Kanban)',
           },
           {
             label: 'Deliverables',
-            value: 'Analytics dashboard, virtualized data table, URL-synced filters',
+            value:
+              'Analytics dashboard, virtualized table, shipment tracking, Kanban board, and Elysia + Drizzle API (feat/v2-elysia-kanban)',
           },
           {
             label: 'Stack',
             value:
-              'React 19, TypeScript, Vite, TanStack Query, TanStack Virtual, React Router 7, Recharts, Tailwind CSS 4',
+              'React 19, TypeScript, Vite, TanStack Query, TanStack Virtual, Recharts, Tailwind CSS 4 + Bun, Elysia 1.3, Drizzle SQLite',
           },
           { label: 'Timeline', value: '2026 · personal project' },
         ],
@@ -1439,6 +1595,33 @@ export const portfolioDataEn: PortfolioData = {
               'Clicking column headers injects sortField and sortOrder into the URL. The API sorts the entire dataset prior to pagination so top values reflect the whole database, while React Query caches each sort key automatically.',
           },
         ],
+        repositoryBranch: {
+          name: 'feat/v2-elysia-kanban',
+          url: 'https://github.com/eleazar-nascimento/b2b-dashboard/tree/feat/v2-elysia-kanban',
+          buttonLabel: 'Backend branch: feat/v2-elysia-kanban',
+          title: 'Full-Stack Evolution · Bun + Elysia + Drizzle API & Kanban Board',
+          subtitle:
+            'Modular S.O.L.I.D backend in api/ (nexus-logistics-api), 10,000-row SQLite database, and Hybrid Gateway on the client',
+          description:
+            'On the dedicated feat/v2-elysia-kanban branch, I evolved the dashboard into a complete full-stack platform by building nexus-logistics-api with Bun, Elysia 1.3, and Drizzle ORM over SQLite (WAL mode), while expanding the web client with an operational Kanban board, dedicated Recharts analytics module, and GitHub Actions CI/CD.',
+          highlights: [
+            {
+              title: 'Modular S.O.L.I.D Backend (Bun + Elysia + Drizzle SQLite)',
+              description:
+                'Structured into 4 decoupled domain modules under api/src/modules/ (shipments, tracking, notifications, and analytics), each split across contract, repository, and service layers with domain error handlers, a deterministic 10,000-shipment SQLite seeder, Biome, and bun test suites.',
+            },
+            {
+              title: 'Hybrid Logistics Gateway & Dependency Inversion',
+              description:
+                'The web layer consumes pure domain interfaces (logistics.contracts.ts) through hybridLogisticsGateway.ts: connecting seamlessly to the live Elysia API when running locally/self-hosted while falling back transparently to the deterministic dataset on static Vercel deployments.',
+            },
+            {
+              title: 'Operational Kanban View, Recharts Analytics & CI/CD',
+              description:
+                'Introduces KanbanBoard.tsx for stage-based shipment management, AnalyticsDashboard.tsx with Sidebar.tsx navigation, front-end SOLID unit tests, and an automated GitHub Actions pipeline.',
+            },
+          ],
+        },
         metrics: {
           title: 'Performance targets',
           note: 'Target benchmarks used to validate the architectural choices.',
